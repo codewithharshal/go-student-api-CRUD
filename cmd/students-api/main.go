@@ -12,6 +12,7 @@ import (
 
 	"github.com/codewithharshal/go-student-api/internal/config"
 	"github.com/codewithharshal/go-student-api/internal/http/handlers/student"
+	"github.com/codewithharshal/go-student-api/internal/storage/sqlite"
 )
 
 func main() {
@@ -19,11 +20,18 @@ func main() {
 
 	cfg := config.MustLoad()
 	// db setup
+	storage, err := sqlite.New(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("storage initialize", slog.String("env", cfg.Env))
+
 
 	// setup router
 	router := http.NewServeMux()
 
-	router.HandleFunc("POST /api/students", student.New())
+	router.HandleFunc("POST /api/students", student.New(storage))
 
 	//  setup server
 	server := http.Server {
