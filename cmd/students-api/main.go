@@ -27,21 +27,21 @@ func main() {
 
 	slog.Info("storage initialize", slog.String("env", cfg.Env))
 
-
 	// setup router
 	router := http.NewServeMux()
 
 	router.HandleFunc("POST /api/students", student.New(storage))
 	router.HandleFunc("GET /api/students/{id}", student.GetbyId(storage))
 	router.HandleFunc("GET /api/students", student.GetList(storage))
+	router.HandleFunc("PATCH /api/students/{id}", student.Update(storage))
 
 	//  setup server
-	server := http.Server {
-		Addr: cfg.Addr,
+	server := http.Server{
+		Addr:    cfg.Addr,
 		Handler: router,
 	}
 
-	slog.Info("Server started", slog.String("address",cfg.Addr))
+	slog.Info("Server started", slog.String("address", cfg.Addr))
 
 	done := make(chan os.Signal, 1)
 
@@ -54,11 +54,11 @@ func main() {
 		}
 	}()
 
-	<- done
+	<-done
 
 	slog.Info("Shutting donw the server")
 
-	ctx, cancle := context.WithTimeout(context.Background(), 5 * time.Second)
+	ctx, cancle := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancle()
 
 	if err := server.Shutdown(ctx); err != nil {
