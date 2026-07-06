@@ -24,7 +24,7 @@ func New(cfg *config.Config) (*Sqlite, error) {
 	name TEXT,
 	email TEXT,
 	age INTEGER
-	)`)
+	);`)
 
 	if err != nil {
 		return nil, err
@@ -37,7 +37,7 @@ func New(cfg *config.Config) (*Sqlite, error) {
 }
 
 func (s *Sqlite) CreateStudent(name string, email string, age int) (int64, error) {
-	stmt, err := s.Db.Prepare("INSERT INTO student (name, email, age) VALUES (?,?,?)")
+	stmt, err := s.Db.Prepare("INSERT INTO student (name, email, age) VALUES (?,?,?);")
 	if err != nil {
 		return 0, err
 	}
@@ -58,7 +58,7 @@ func (s *Sqlite) CreateStudent(name string, email string, age int) (int64, error
 }
 
 func (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
-	stmt, err := s.Db.Prepare("SELECT * FROM student WHERE id = ? LIMIT 1")
+	stmt, err := s.Db.Prepare("SELECT * FROM student WHERE id = ? LIMIT 1;")
 	if err != nil {
 		return types.Student{}, err
 	}
@@ -80,7 +80,7 @@ func (s *Sqlite) GetStudentById(id int64) (types.Student, error) {
 }
 
 func (s *Sqlite) GetStudents() ([]types.Student, error) {
-	stmt, err := s.Db.Prepare("SELECT id, name, email, age FROM student")
+	stmt, err := s.Db.Prepare("SELECT id, name, email, age FROM student;")
 	if err != nil {
 		return nil, err
 	}
@@ -152,4 +152,30 @@ func (s *Sqlite) UpdateStudent(id int, name string, email string, age int) (type
 	}
 
 	return student, nil
+}
+
+func (s *Sqlite) DeleteStudent(id int) error {
+	stmt, err := s.Db.Prepare("DELETE FROM student WHERE id = ?;")
+	if err != nil {
+		return err
+	}
+
+	defer stmt.Close()
+
+	result, err := stmt.Exec(id)
+	if err != nil {
+		return err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if rowsAffected == 0 {
+		return fmt.Errorf("student with id %d not found", id)
+	}
+
+	return nil
+
 }
